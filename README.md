@@ -1,5 +1,7 @@
 # oni-sim-vanilla
 
+*Oxygen Not Included: now with actual reasons for the oxygen to be not included.*
+
 A replacement for `SimDLL.dll`, the native simulation library of Oxygen Not Included, that
 behaves like the game's own and adds nothing.
 
@@ -23,8 +25,24 @@ extension surface that the SDK's
 [mods](https://github.com/Salacious-Oni-Dev/oni-flagship-mods) need: they use that library,
 not this one.
 
+Mods built on the SDK need one of two framework mods, both in the
+[oni-framework-api](https://github.com/Salacious-Oni-Dev/oni-framework-api) release: a mod that uses
+the replacement simulation library needs `OniFramework` together with `OniFramework.Library`, which
+it is built on; a mod that does not needs only `OniFramework.Library` 1.3 or later, and runs on the
+game's own `SimDLL.dll`.
+
 **Status: alpha.** **Windows only:** the simulation library is a Windows DLL, so it needs the
 game's Windows version.
+
+## Alpha 2 (current release)
+
+Alpha 2 (`0.1.0-alpha.2`) changes nothing the simulation computes: every `diffsim` scenario still
+matches the game's library for build 744825. The mass ledger now closes on every scenario
+(`SIM_DebugLedger` returns 16 fields), and the release `SimDLL.dll` is a new build.
+
+[Changelog](CHANGELOG.md) ·
+[Release notes](https://github.com/Salacious-Oni-Dev/oni-sim-vanilla/releases/tag/v0.1.0-alpha.2) ·
+[What is in Alpha 2, and its known limitations](https://github.com/Salacious-Oni-Dev/oni-sdk-docs/blob/main/NEXT-ALPHA.md#alpha-2)
 
 ## What it does
 
@@ -196,6 +214,7 @@ that loads or calls the DLL is not affected by it.
 
 Oxygen Not Included is developed and published by Klei Entertainment. This project is not
 affiliated with or endorsed by Klei.
+How this project follows Klei's modding guidelines, rule by rule: [COMPLIANCE](https://github.com/Salacious-Oni-Dev/oni-sdk-docs/blob/main/COMPLIANCE.md).
 
 Development of this project uses AI coding assistants. All changes are reviewed and released
 by the maintainer.

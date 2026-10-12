@@ -166,11 +166,11 @@ bool g_ledger = false;
 
 // The field order `SIM_DebugLedger` publishes. Append only, never reorder — the DLL's copy
 // of this list is the other half of the contract.
-constexpr int kLedgerCount = 14;
+constexpr int kLedgerCount = 16;
 const char* const kLedgerFields[kLedgerCount] = {
     "grid",     "emitted",    "modified", "consumed", "dug",       "ore",
     "unstable", "sublimated", "wisp",     "thinliq",  "cleared",   "compconsumed",
-    "compemitted", "emitore"};
+    "compemitted", "emitore", "mover", "worldinit"};
 
 // Everything the grid gained, minus everything it lost. Field 0 is the grid itself and is
 // not part of the sum.
@@ -180,7 +180,11 @@ inline double LedgerNet(const double* v) {
   // hands it to the game, out of mass the building is holding outside the sim. It is
   // recorded because "the sim created 1495 kg this run" is worth being able to see, but it
   // is not a grid flow and putting it on either side of the balance would break it.
-  return v[1] + v[2] + v[12] -
+  // v[14] (mover) is the destination's gain where a liquid cell absorbs another whole; the
+  // source's loss is in `cleared`, so this is what cancels it. v[15] (worldinit) is a world
+  // being opened, signed like `modified`: the border ring arriving, whatever stood in the
+  // rectangle leaving. Both added.
+  return v[1] + v[2] + v[12] + v[14] + v[15] -
          (v[3] + v[4] + v[5] + v[6] + v[7] + v[8] + v[9] + v[10] + v[11]);
 }
 

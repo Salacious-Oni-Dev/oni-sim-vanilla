@@ -79,6 +79,8 @@ Field 0 is the grid's total mass. Every other field is a cumulative counter in k
 | 11 | `compconsumed` | element consumers | a consumer component drained cells | − |
 | 12 | `compemitted` | element emitters | an emitter component filled a cell | + |
 | 13 | `emitore` | element emitters, solid branch | ore **created** for the game; see below | excluded |
+| 14 | `mover` | `DisplaceLiquidDirectional`, same-liquid merge | the destination's gain when a liquid cell absorbs another whole | + |
+| 15 | `worldinit` | `ResizeAndInitializeVacuumCells` | a world being opened: the border ring arriving, the rectangle's old contents leaving (signed) | + |
 
 - **`emitore` is outside the balance.** A solid element emitter puts nothing into the grid and
   takes nothing out. It makes a lump of ore out of mass the building holds outside the
@@ -88,20 +90,24 @@ Field 0 is the grid's total mass. Every other field is a cumulative counter in k
   falling solid with nowhere to go, a `ModifyCell` add with nowhere to go) are the game's own
   behaviour and are reproduced, not fixed. The ledger makes them visible; it does not remove
   them.
+- **`mover` cancels a `cleared` charge.** The same-liquid merge moves the source's mass into the
+  destination and then clears the source, which charges `cleared` as if the mass had left the
+  grid. It moved one cell. `mover` carries the destination's measured gain, so the pair nets to
+  the rounding of one float add. It is the only mover that needs this: every other one subtracts
+  from its own source instead of clearing it.
+- **`worldinit` is an initialisation, not physics.** `SimData_ResizeAndInitializeVacuumCells`
+  overwrites a rectangle and its border ring ([CLUSTER.md](CLUSTER.md)) without going through
+  `ClearCell`, so it has its own signed counter rather than a physics bucket.
+- **Condensation rain is a falling-liquid hand-off.** When a state change turns a cell into a
+  falling liquid, the whole cell is handed to the game and its mass zeroed before `ClearCell`
+  can see it. It is charged to `unstable`, like the other hand-offs.
 
 ## What it does not count
 
-Run over the whole suite, the ledger closes on every scenario except five. Each of the five
-matches the game's library in `diffsim`, so these are gaps in the books, not in the simulation:
-
-- **Opening a world** (`vacrect`). `SimData_ResizeAndInitializeVacuumCells` overwrites a
-  rectangle and its border ring, and no counter records what left or what arrived
-  ([CLUSTER.md](CLUSTER.md)).
-- **A liquid cell absorbing another whole** (`germliq`, `liqvgate`, `sunliquid`). The liquid
-  mover's same-liquid merge (`DisplaceLiquidDirectional`) moves the source's mass into the
-  destination and then clears the source. Clearing charges `cleared`, as mass leaving the grid,
-  but no counter records the destination's gain, so the books show mass appearing.
-- **`rain`** shows 80 kg leaving that no counter records. Its cause has not been traced.
+Run over the whole suite, the ledger closes on every scenario. Fields 14 and 15 and the rain
+hand-off were added in 0.1.0-alpha.2; before them five scenarios (`vacrect`, `germliq`,
+`liqvgate`, `sunliquid`, `rain`) reported drift that was a gap in the books, not in the
+simulation: each matched the game's library in `diffsim` then as now.
 
 There is no energy ledger in this library. Where the game's own physics does not conserve
 energy (phase change carries temperature rather than energy across a transition, the conduction

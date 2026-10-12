@@ -1172,6 +1172,11 @@ class World {
     double component_consumed = 0;  // ElementConsumer::Update
     double component_emitted = 0;   // ElementEmitter::Emit
     double emitter_ore = 0;         // a solid emitter, which spawns ore instead of filling a cell
+    // The two sites that write a cell wholesale without being a flow across the boundary in
+    // the sense above. Without them four suite scenarios read as drift for
+    // want of them (`vacrect`, `germliq`, `liqvgate`, `sunliquid`).
+    double mover = 0;       // DisplaceLiquidDirectional: the destination's gain, see there
+    double world_init = 0;  // ResizeAndInitializeVacuumCells: border in, old contents out (signed)
   };
 
   void NoteEmitted(float kg) const { ledger_.emitted += kg; }
@@ -1187,6 +1192,8 @@ class World {
   void NoteComponentConsumed(float kg) const { ledger_.component_consumed += kg; }
   void NoteComponentEmitted(float kg) const { ledger_.component_emitted += kg; }
   void NoteEmitterOre(float kg) const { ledger_.emitter_ore += kg; }
+  void NoteMover(float kg) const { ledger_.mover += kg; }
+  void NoteWorldInit(float kg) const { ledger_.world_init += kg; }
   const Ledger& Books() const { return ledger_; }
 
   // Game cells only, which is what the game's own total would be. A mover that wrote into

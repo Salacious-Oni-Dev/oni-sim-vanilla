@@ -1896,11 +1896,12 @@ void WriteDigest(const GameDataUpdate& u, int frames) {
   // of frames where nothing crosses the boundary at all.
   static const char* const kBucketNames[] = {
       "emitted", "modified", "consumed", "dug",  "ore",     "unstable",  "sublimated",
-      "wisp",    "thin_liq", "cleared",  "comp_consumed", "comp_emitted", "emitter_ore"};
+      "wisp",    "thin_liq", "cleared",  "comp_consumed", "comp_emitted", "emitter_ore",
+      "mover",   "world_init"};
   const double buckets[] = {l.emitted,   l.modified,   l.consumed,          l.dug,
                             l.ore,       l.unstable,   l.sublimated,        l.wisp,
                             l.thin_liquid, l.cleared,  l.component_consumed,
-                            l.component_emitted, l.emitter_ore};
+                            l.component_emitted, l.emitter_ore, l.mover, l.world_init};
   const int kBuckets = static_cast<int>(sizeof(buckets) / sizeof(buckets[0]));
   static double prev_buckets[sizeof(buckets) / sizeof(buckets[0])] = {};
   static double prev_drift = 0.0;
@@ -1910,7 +1911,7 @@ void WriteDigest(const GameDataUpdate& u, int frames) {
   // quantities under the same name. `emitter_ore` is deliberately not in the sum: a solid
   // element emitter hands the game a lump of ore made out of mass the building holds
   // outside the sim, so it is neither a grid gain nor a grid loss.
-  const double net = l.emitted + l.modified + l.component_emitted -
+  const double net = l.emitted + l.modified + l.component_emitted + l.mover + l.world_init -
                      (l.consumed + l.dug + l.ore + l.unstable + l.sublimated + l.wisp +
                       l.thin_liquid + l.cleared + l.component_consumed);
   const double grid = g->world.TotalGridMass();
@@ -2275,9 +2276,13 @@ void* HandleImmediateMessage(int sim_msg_id, size_t len, const uint8_t* msg) {
         g->world.MarkProjectDirty(cell);
         g->world.TouchSubstance(cell);
         PhaseEntry& p = g->world.Phase(cell);
+        // The ledger: a wholesale overwrite, so whatever the cell held leaves the sim here
+        // and 9999 kg of border arrives in its place.
+        const float init_mass_before = p.mass;
         p.element = border;
         p.mass = 9999.0f;
         p.temperature = 0.0f;
+        g->world.NoteWorldInit(p.mass - init_mass_before);
         g->world.MutableDiseaseIdx(cell) = 0xFF;
         SaveDisease& d = g->world.MutableDisease(cell);
         d.diseaseHash = 0;
@@ -2303,6 +2308,12 @@ void* HandleImmediateMessage(int sim_msg_id, size_t len, const uint8_t* msg) {
       });
       each(rx, ry, rx + rw - 1, ry + rh - 1, [&](size_t cell, size_t game) {
         PhaseEntry& p = g->world.Phase(cell);
+        // Not routed through `ClearCell`: this is an init, not a physics clear, and it does
+        // not touch the infestation counter or the growth accumulator that `ClearCell` does.
+        // Charging it to `cleared` would put a world-open under a physics bucket. The walk
+        // above wrote the border into this cell too and charged it, so this charges that
+        // same 9999 kg leaving and the pair nets to minus whatever stood here before.
+        g->world.NoteWorldInit(-p.mass);
         p.element = vacuum;
         p.mass = 0.0f;
         p.temperature = 0.0f;
@@ -2599,7 +2610,7 @@ __declspec(dllexport) uint32_t SIM_DebugRandomState() {
 // the sim has been keeping all along.
 __declspec(dllexport) int SIM_DebugLedger(double* out, int count) {
   WaitIdle();
-  const int fields = 14;
+  const int fields = 16;
   if (!out || !g) return fields;
   const World::Ledger& l = g->world.Books();
   const double v[fields] = {g->world.TotalGridMass(),
@@ -2615,7 +2626,9 @@ __declspec(dllexport) int SIM_DebugLedger(double* out, int count) {
                             l.cleared,
                             l.component_consumed,
                             l.component_emitted,
-                            l.emitter_ore};
+                            l.emitter_ore,
+                            l.mover,
+                            l.world_init};
   const int n = count < fields ? count : fields;
   for (int i = 0; i < n; ++i) out[i] = v[i];
   return fields;

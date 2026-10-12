@@ -3,6 +3,20 @@
 Notable changes to this repository, newest first. This library is frozen: after the first
 release it receives only fixes for differences from the game's own `SimDLL.dll`.
 
+## 0.1.0-alpha.2 (2026-10-12)
+
+*Oxygen Not Included: now with actual reasons for the oxygen to be not included.*
+
+No change to what the simulation computes: every `diffsim` scenario still matches the game's
+library for build 744825.
+
+- The mass ledger closes on every scenario of the suite. `SIM_DebugLedger` returns 16 fields
+  (was 14): field 14 `mover` is a liquid cell's gain when it absorbs another whole, field 15
+  `worldinit` is a world being opened, and condensation rain handed to the game as a falling
+  liquid is now charged to `unstable`. The five scenarios `docs/LEDGERS.md` listed as unexplained
+  are explained. The export's name and signature are unchanged.
+- The release `SimDLL.dll` is a new build, because the ledger's counters are part of it.
+
 ## 0.1.0-alpha.1 (2026-10-01)
 
 First public release. Supported game build: 744825.

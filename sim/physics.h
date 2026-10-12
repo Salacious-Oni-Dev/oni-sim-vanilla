@@ -832,6 +832,11 @@ inline bool TransitionCell(World* w, const ElementTable& table, int32_t x, int32
       info.temperature = c.temperature;
       info.diseaseCount = w->Disease()[i].count;
       falling->push_back(info);
+      // The ledger: the whole cell left the grid as a falling particle the game now holds,
+      // the same hand-off `DoPartialMelt` and `StepFlow`'s spawn charge to `unstable`. The
+      // mass is zeroed before `ClearCell`, so `cleared` never sees it and nothing else would
+      // charge it: without this line the `rain` scenario reads as 80 kg of drift.
+      w->NoteUnstable(c.mass);
       c.mass = 0.0f;
       ClearCell(w, table, i);
       return true;
@@ -3193,12 +3198,23 @@ inline bool DisplaceLiquidDirectional(World* w, const ElementTable& table, uint1
   // is cleared. Different liquids and the displacement is refused, which is what stops a
   // three-element sandwich from shuffling forever.
   if (cells[src].element != ed) return false;
+  // The ledger: the destination absorbs the source whole and `ClearCell` then charges the
+  // source's whole mass to `cleared` -- but nothing left the grid, it moved one cell. The
+  // `mover` bucket carries the destination's gain, which is what cancels that. This is the
+  // only site in the sim that needs one: every other fluid mover subtracts from its own
+  // source instead of clearing it, so both halves stay inside the grid total and neither is
+  // charged.
+  const float dst_before = cells[dst].mass;
   AddMassAndUpdateTemperature(&cells[dst], cells[src].mass, cells[src].temperature);
   // The disease half of the same call: the source's LIVE germ type and count, all of them,
   // merged into the destination before `ClearCell` empties the source.
   if (diseases != nullptr && w->DiseaseActive()) {
     AddDiseaseToCell(w, *diseases, dst, w->DiseaseIdx(src), w->Disease()[src].count);
   }
+  // The float add rounds, so this is the destination's *measured* gain rather than
+  // `cells[src].mass`. `cleared` is charged from the source's own float, and the pair of
+  // them differing by a rounding step is the ledger doing its job rather than a leak.
+  w->NoteMover(cells[dst].mass - dst_before);
   w->MarkProjectDirty(dst);
   ClearCell(w, table, src);
   // One announcement, and it is the **source**, not the cell that gained the mass — the
