@@ -31,18 +31,25 @@ the replacement simulation library needs `OniFramework` together with `OniFramew
 it is built on; a mod that does not needs only `OniFramework.Library` 1.3 or later, and runs on the
 game's own `SimDLL.dll`.
 
-**Status: alpha.** **Windows only:** the simulation library is a Windows DLL, so it needs the
+**Status: beta.** **Windows only:** the simulation library is a Windows DLL, so it needs the
 game's Windows version.
 
-## Alpha 2 (current release)
+## Beta 1 (current release)
 
-Alpha 2 (`0.1.0-alpha.2`) changes nothing the simulation computes: every `diffsim` scenario still
-matches the game's library for build 744825. The mass ledger now closes on every scenario
-(`SIM_DebugLedger` returns 16 fields), and the release `SimDLL.dll` is a new build.
+Beta 1 (`0.1.0-beta.1`) carries the frozen library unchanged from Alpha 2. Its documented
+comparison target remains build 744825; it has not been retargeted to the SDK release target,
+U60, build 764025, Spaced Out.
 
 [Changelog](CHANGELOG.md) ·
-[Release notes](https://github.com/Salacious-Oni-Dev/oni-sim-vanilla/releases/tag/v0.1.0-alpha.2) ·
-[What is in Alpha 2, and its known limitations](https://github.com/Salacious-Oni-Dev/oni-sdk-docs/blob/main/NEXT-ALPHA.md#alpha-2)
+[Release notes](https://github.com/Salacious-Oni-Dev/oni-sim-vanilla/releases/tag/v0.1.0-beta.1) ·
+[What is in Beta 1, and its known limitations](https://github.com/Salacious-Oni-Dev/oni-sdk-docs/blob/main/NEXT-ALPHA.md#beta-1)
+
+## Alpha 2
+
+Alpha 2 (`0.1.0-alpha.2`) is an earlier SDK release. See the changelog for repository history.
+
+[Changelog](CHANGELOG.md) ·
+[Release notes](https://github.com/Salacious-Oni-Dev/oni-sim-vanilla/releases/tag/v0.1.0-alpha.2)
 
 ## What it does
 

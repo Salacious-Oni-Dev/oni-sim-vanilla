@@ -3,6 +3,12 @@
 Notable changes to this repository, newest first. This library is frozen: after the first
 release it receives only fixes for differences from the game's own `SimDLL.dll`.
 
+## 0.1.0-beta.1
+
+Unchanged since Alpha 2. The frozen library still matches the game's own library in the
+`diffsim` scenarios for build 744825, as documented in the README. It has not been retargeted
+to Beta 1's U60 build 764025.
+
 ## 0.1.0-alpha.2 (2026-10-12)
 
 *Oxygen Not Included: now with actual reasons for the oxygen to be not included.*
